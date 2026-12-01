@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eosdx-difra"
+version = "0.1.0"
+description = "DiFRA GUI and workflow package for Eos-Dx"
+readme = "README.md"
+requires-python = ">=3.7"
+dependencies = [
+  "PyQt5",
+  "numpy",
+  "pandas",
+  "matplotlib",
+  "pyfai",
+  "scikit-image",
+  "scikit-learn",
+  "seaborn",
+  "h5py",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["difra*"]
+exclude = ["difra.tests*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"difra" = [
+  "*.md",
+  "*.html",
+  "bin/*",
+  "resources/**/*",
+  "scripts/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["tests/upstream_snapshot", "tests/__pycache__"]

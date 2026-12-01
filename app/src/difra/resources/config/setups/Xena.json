@@ -1,0 +1,142 @@
+{
+    "detectors": [
+        {
+            "alias": "SECONDARY",
+            "type": "Pixet",
+            "id": "H04-W0308",
+            "pixet_sdk_path": "C:\\Program Files\\PIXet Pro",
+            "size": {
+                "width": 256,
+                "height": 256
+            },
+            "pixel_size_um": [
+                55,
+                55
+            ],
+            "faulty_pixels": "faulty_pixels_H04-W0308.npy",
+            "default_poni": "# Nota: C-Order, 1 refers to the Y axis, 2 to the X axis \n# Calibration done at Mon Jun  3 16:40:56 2024\nponi_version: 2.1\nDetector: Detector\nDetector_config: {\"pixel1\": 5.4999999999999995e-05, \"pixel2\": 5.4999999999999995e-05, \"max_shape\": [256, 256], \"orientation\": 3}\nDistance: 0.023128625835860867\nPoni1: 0.00703271933414593\nPoni2: 0.000810597359260136\nRot1: 0.0\nRot2: 0.0\nRot3: 0.0\nWavelength: 1.5406e-10\n"
+        },
+        {
+            "alias": "PRIMARY",
+            "type": "Pixet",
+            "id": "H02-W0244",
+            "pixet_sdk_path": "C:\\Program Files\\PIXet Pro",
+            "size": {
+                "width": 256,
+                "height": 256
+            },
+            "pixel_size_um": [
+                55,
+                55
+            ],
+            "faulty_pixels": "faulty_pixels_H02-W0244.npy",
+            "default_poni": "# Nota: C-Order, 1 refers to the Y axis, 2 to the X axis\n# Calibration done at Mon Jun  3 17:04:33 2024\nponi_version: 2.1\nDetector: Detector\nDetector_config: {\"pixel1\": 5.4999999999999995e-05, \"pixel2\": 5.4999999999999995e-05, \"max_shape\": [256, 256], \"orientation\": 3}\nDistance: 0.17239906043601042\nPoni1: 0.007020022187721548\nPoni2: 0.0008600585417045749\nRot1: 0.0\nRot2: 0.0\nRot3: 0.0\nWavelength: 1.5406e-10\n"
+        }
+    ],
+    "active_detectors": [
+        "H02-W0244",
+        "H04-W0308"
+    ],
+    "poni_metadata_validation": {
+        "enabled": true,
+        "apply_in_dev_mode": false,
+        "expected_energy_keV": 8.04,
+        "energy_tolerance_keV": 0.1,
+        "expected_pixel_size_um": [
+            55,
+            55
+        ],
+        "pixel_tolerance_um": 0.25,
+        "expected_shape": [
+            256,
+            256
+        ]
+    },
+    "poni_distance_validation": {
+        "default_tolerance_percent": 5.0,
+        "nominal_ranges_cm": [
+            {
+                "nominal_cm": 2.0,
+                "min_cm": 1.8,
+                "max_cm": 4.0,
+                "match_tolerance_cm": 0.35
+            },
+            {
+                "nominal_cm": 17.0,
+                "min_cm": 16.5,
+                "max_cm": 18.0,
+                "match_tolerance_cm": 0.85
+            }
+        ]
+    },
+    "translation_stages": [
+        {
+            "alias": "XY_STAGE",
+            "type": "Kinesis",
+            "id": "101350534",
+            "real_zero": {
+                "x_mm": 6.15,
+                "y_mm": -9.15
+            },
+            "settings": {
+                "limits_mm": {
+                    "x": [
+                        -14.0,
+                        14.0
+                    ],
+                    "y": [
+                        -14.0,
+                        14.0
+                    ]
+                }
+            }
+        }
+    ],
+    "active_translation_stages": [
+        "101350534"
+    ],
+    "name": "Xena",
+    "technical_measurement_seconds": {
+        "DARK": 60,
+        "EMPTY": 60,
+        "BACKGROUND": 60,
+        "AGBH": 60
+    },
+    "agbh_secondary_poni_delta_m": {
+        "Poni1": -9.709422377298e-05,
+        "Poni2": -0.01627598618,
+        "Distance": 0.00236555048658046
+    },
+    "bad_pixel_mask": true,
+    "sample_point_seconds": 60,
+    "stage_start_mm": {
+        "x": 1.0,
+        "y": -6.0
+    },
+    "detector_gap_px": 43,
+    "iq_combine": {
+        "by_distance_cm": {
+            "2": {
+                "secondary_min_q_nm": 5,
+                "primary_max_q_nm": 20
+            },
+            "17": {}
+        }
+    },
+    "map_exposure_s": 0.5,
+    "map_inner_pixels": 2,
+    "iq_bin_width_nm": 0.05,
+    "frame_time_s": 0.1,
+    "i0_seconds": 10,
+    "background_source": "map",
+    "map_background_seconds": 60,
+    "find_sides_use_stage_limit_edge": true,
+    "beamstop_in_deg": 105,
+    "AgBh_only": true,
+    "degree_motor": {
+        "port": "COM12",
+        "baud": 115200,
+        "detector_offset_deg": 62.6,
+        "positive_only": true
+    }
+}

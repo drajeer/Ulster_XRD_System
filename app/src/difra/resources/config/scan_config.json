@@ -1,0 +1,16 @@
+{
+    "_help": "Scan settings. point_targets_percent: one measurement point per entry; each cell used once. point_target_tolerance_percent: cells within this many T % of the target are candidates, and the one with the lowest |T - target| + standard deviation of T in its 3x3 kernel is picked (if none is that close, the closest T is used). point_edge_margin_px: points stay at least this many map pixels inside the mapped circle (0.1 mm inside the found edge). find_sides_exposure_s: exposure per Find sides probe, beamstop out (default 0.1 s; the sum>= box is compared with this sum). find_sides_use_sweep: false =find each edge with 1 mm steps then halving to < 0.2 mm (default); true = sweep first. find_sides_sweep_mm: how far Find sides sweeps looking for each edge. find_sides_sweep_speed_fraction: sweep speed as a share of the stage's normal speed (1 = unchanged; e.g. 0.5 = half).",
+    "point_targets_percent": [
+        40,
+        50,
+        60,
+        70,
+        80
+    ],
+    "point_target_tolerance_percent": 5,
+    "point_edge_margin_px": 1,
+    "find_sides_exposure_s": 0.1,
+    "find_sides_use_sweep": false,
+    "find_sides_sweep_mm": 4,
+    "find_sides_sweep_speed_fraction": 1.0
+}
