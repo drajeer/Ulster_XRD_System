@@ -556,7 +556,7 @@ class TransmissionMapWindow(QWidget):
         show.addWidget(self.redo_btn)
         self.redo_target = None   # the saved sample shown (for Redo sample)
         self._redo = None
-        self.disk_viewer_btn = QPushButton("Disk Viewer")
+        self.disk_viewer_btn = QPushButton("Data Viewer")
         self.disk_viewer_btn.setToolTip("Open a saved disk: maps, points, I(q) and technical scans")
         self.disk_viewer_btn.clicked.connect(self.open_disk_viewer)
         show.addWidget(self.disk_viewer_btn)

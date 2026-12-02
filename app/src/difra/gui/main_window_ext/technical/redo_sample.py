@@ -110,7 +110,7 @@ class RedoSample:
             QMessageBox.information(
                 panel, "Redo sample",
                 "Click a measured sample on the disk first (after a Scan Disk, or with "
-                "'Investigate in main GUI' in the Disk Viewer). Its saved map shows, then Redo sample.",
+                "'Investigate in main GUI' in the Data Viewer). Its saved map shows, then Redo sample.",
             )
             return
         problem = self._check_ready(target)

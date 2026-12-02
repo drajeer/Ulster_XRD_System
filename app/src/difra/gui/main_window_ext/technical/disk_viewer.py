@@ -98,6 +98,15 @@ class _StableCanvas(FigureCanvasQTAgg):
         return self._min
 
 
+def _open_h5(path):
+    """Read a container without the Windows file lock.
+
+    A normal HDF5 read locks the file. Scan Disk then cannot open it and stops
+    with Win32 error 33. The viewer only reads, so it does not take that lock.
+    """
+    return h5py.File(str(path), "r", locking=False)
+
+
 def _text(value):
     if isinstance(value, bytes):
         return value.decode("utf-8", "replace")
@@ -186,7 +195,7 @@ class DiskViewerWindow(QWidget):
     def __init__(self, owner, parent=None):
         super().__init__(parent, Qt.Window)
         self.owner = owner
-        self.setWindowTitle("Disk Viewer")
+        self.setWindowTitle("Data Viewer")
         self.resize(1400, 820)
         self.index = None
         self.index_file = None
@@ -206,9 +215,9 @@ class DiskViewerWindow(QWidget):
     def _build(self):
         root = QVBoxLayout(self)
         top = QHBoxLayout()
-        open_btn = QPushButton("Open disk…")
-        open_btn.clicked.connect(self.choose_disk)
-        top.addWidget(open_btn)
+        self.open_disk_btn = QPushButton("Open disk…")
+        self.open_disk_btn.clicked.connect(self.choose_disk)
+        top.addWidget(self.open_disk_btn)
         self.distance_row = QHBoxLayout()
         self.distance_row.setContentsMargins(0, 0, 0, 0)
         self.distance_label = QLabel("Distance")
@@ -265,7 +274,8 @@ class DiskViewerWindow(QWidget):
             button.clicked.connect(lambda _c=False, v=corrected: self._set_corrected(v))
             self.frame_group.addButton(button)
             top.addWidget(button)
-        top.addWidget(QLabel("AgBh T %"))
+        self.agbh_t_label = QLabel("AgBh T %")
+        top.addWidget(self.agbh_t_label)
         self.agbh_t = QLineEdit()
         self.agbh_t.setPlaceholderText("auto")
         self.agbh_t.setFixedWidth(48)
@@ -367,7 +377,9 @@ class DiskViewerWindow(QWidget):
         body = QHBoxLayout()
         left_panel = QWidget()
         left_panel.setFixedWidth(_LEFT_PANEL_W)
+        self.left_panel = left_panel
         left = QVBoxLayout(left_panel)
+        self.left_layout = left
         left.setContentsMargins(0, 0, 0, 0)
         self.disk = SampleDiskWidget(self._on_disk_pick)
         self.disk.center_label = "saved disk"
@@ -459,7 +471,7 @@ class DiskViewerWindow(QWidget):
     def choose_disk(self):
         files = list_disks(getattr(self.owner, "config", None))
         if not files:
-            QMessageBox.information(self, "Disk Viewer", "No saved disks yet. Scan Disk saves one per run.")
+            QMessageBox.information(self, "Data Viewer", "No saved disks yet. Scan Disk saves one per run.")
             return
         labels = []
         shown = []
@@ -475,16 +487,16 @@ class DiskViewerWindow(QWidget):
             shown.append(path)
             labels.append("%s   (%s, %d sample(s) measured)" % (path.stem, index.get("created", "?"), done))
         if not labels:
-            QMessageBox.information(self, "Disk Viewer", "No saved disks with a measured sample.")
+            QMessageBox.information(self, "Data Viewer", "No saved disks with a measured sample.")
             return
-        choice, ok = QInputDialog.getItem(self, "Disk Viewer", "Saved disk:", labels, 0, False)
+        choice, ok = QInputDialog.getItem(self, "Data Viewer", "Saved disk:", labels, 0, False)
         if ok and choice:
             self.load_disk(shown[labels.index(choice)])
 
     def load_disk(self, path):
         index = load_index(path)
         if index is None:
-            QMessageBox.warning(self, "Disk Viewer", "Could not read %s" % path)
+            QMessageBox.warning(self, "Data Viewer", "Could not read %s" % path)
             return
         self.index = index
         self.index_file = Path(path)
@@ -571,7 +583,7 @@ class DiskViewerWindow(QWidget):
             "%s   created %s   %g cm   %d sample(s)%s"
             % (index.get("disk_id"), index.get("created", "?"), cm, len(samples), i0_text)
         )
-        self.setWindowTitle("Disk Viewer — %s (%g cm)" % (index.get("disk_id"), cm))
+        self.setWindowTitle("Data Viewer — %s (%g cm)" % (index.get("disk_id"), cm))
         lines = []
         for key in sorted(samples, key=lambda k: int(k)):
             record = samples[key]
@@ -693,7 +705,7 @@ class DiskViewerWindow(QWidget):
         self.disk.selected = n + DISK_OFFSET
         self.disk.update()
         try:
-            with h5py.File(str(path), "r") as handle:
+            with _open_h5(path) as handle:
                 self._load_photo(handle)
                 self._load_points(handle)
                 self._draw_map(handle)
@@ -709,7 +721,7 @@ class DiskViewerWindow(QWidget):
             if history:
                 status += "; redone, %d earlier scan(s) marked bad" % len(history)
         try:
-            with h5py.File(str(path), "r") as handle:
+            with _open_h5(path) as handle:
                 details = self._i0_bg_lines(self._map_group(handle))
         except Exception:
             details = []
@@ -728,7 +740,7 @@ class DiskViewerWindow(QWidget):
         panel = getattr(self.owner, "transmission_map_window", None)
         current = getattr(self, "_current", None)
         if panel is None or self.index_file is None or current is None or current[0] != "sample":
-            QMessageBox.information(self, "Disk Viewer", "Click a measured sample first.")
+            QMessageBox.information(self, "Data Viewer", "Click a measured sample first.")
             return
         position = int(
             (self._active_samples().get(str(self.sample)) or {}).get(
@@ -835,7 +847,7 @@ class DiskViewerWindow(QWidget):
             self.show_i0()
             return
         if self.session_path is not None:
-            with h5py.File(str(self.session_path), "r") as handle:
+            with _open_h5(self.session_path) as handle:
                 self._draw_map(handle)
 
     def _clear_map(self, text):
@@ -887,7 +899,7 @@ class DiskViewerWindow(QWidget):
                 candidates.append(path)
         for path in candidates:
             try:
-                with h5py.File(str(path), "r") as handle:
+                with _open_h5(path) as handle:
                     group = self._map_group(handle)
                     if group is not None and "i0_background" in group:
                         return path
@@ -911,7 +923,7 @@ class DiskViewerWindow(QWidget):
             self._clear_map(text)
             self._clear_frame(text)
             return
-        with h5py.File(str(path), "r") as handle:
+        with _open_h5(path) as handle:
             group = self._map_group(handle)["i0_background"]
             image = np.asarray(group["rate_image"][()], dtype=float) if "rate_image" in group else None
             attrs = {k: group.attrs[k] for k in group.attrs}
@@ -1111,7 +1123,7 @@ class DiskViewerWindow(QWidget):
         if not (0 <= k < len(self.points)):
             return None
         pt_id = self.points[k][0]
-        with h5py.File(str(self.session_path), "r") as handle:
+        with _open_h5(self.session_path) as handle:
             point = handle["entry/measurements/%s" % pt_id]
             meas = point[sorted(point.keys())[-1]]
             frame = self._point_frame(meas)
@@ -1259,7 +1271,7 @@ class DiskViewerWindow(QWidget):
         self._current = ("point", k)
         pt_id, x, y, t = self.points[k]
         self._mirror_overlay = None
-        with h5py.File(str(self.session_path), "r") as handle:
+        with _open_h5(self.session_path) as handle:
             point = handle["entry/measurements/%s" % pt_id]
             meas = point[sorted(point.keys())[-1]]
             frame, curves, cakes, fill_on, fill_angle = self._load_point_display(handle, meas)
@@ -1432,7 +1444,7 @@ class DiskViewerWindow(QWidget):
             return
         self._current = ("technical", kind)
         note = ""
-        with h5py.File(str(path), "r") as handle:
+        with _open_h5(path) as handle:
             event = self._technical_event(handle, kind)
             if event is None:
                 self._clear_frame("No %s in this disk's technical data" % TECHNICAL_TITLES[kind])
@@ -1677,7 +1689,7 @@ class DiskViewerWindow(QWidget):
         if path is None:
             return None
         current = self.points[point_index] if 0 <= point_index < len(self.points) else None
-        with h5py.File(str(path), "r") as handle:
+        with _open_h5(path) as handle:
             points = self._read_points(handle)
             if not points:
                 return None
@@ -1948,7 +1960,7 @@ class DiskViewerWindow(QWidget):
         failed = []
         self.export_plots_btn.setEnabled(False)
         try:
-            with h5py.File(str(path), "w") as out, h5py.File(str(self.session_path), "r") as handle:
+            with h5py.File(str(path), "w") as out, _open_h5(self.session_path) as handle:
                 self._write_export_header(out)
                 for k, (pt_id, x, y, t) in enumerate(self.points):
                     try:

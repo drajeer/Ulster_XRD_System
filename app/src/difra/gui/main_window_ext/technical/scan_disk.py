@@ -482,6 +482,21 @@ class ScanDisk:
             return False
         return True
 
+    def _offer_matador_upload(self, index_file):
+        """GUI thread: ask for a Matador token and upload this disk's finished sessions."""
+        try:
+            from difra.gui.main_window_ext.technical.matador_disk_upload import offer_disk_upload
+
+            operator_id = str((self.session_params or {}).get("operator_id") or "").strip()
+            offer_disk_upload(
+                self.panel,
+                getattr(self.owner, "config", None),
+                index_file,
+                operator_id,
+            )
+        except Exception:
+            logger.warning("Matador upload prompt failed", exc_info=True)
+
     def _open_viewer(self, index_file):
         """GUI thread: show the finished disk in the Disk Viewer."""
         try:
@@ -1157,6 +1172,7 @@ class ScanDisk:
                 # Main disk clicks now show this disk's saved maps (investigation, nothing saved).
                 self.post(lambda: setattr(self.panel, "disk_index_file", index_file))
                 self.post(lambda: self._open_viewer(index_file))
+                self.post(lambda: self._offer_matador_upload(index_file))
 
     # technical part
 
@@ -1545,7 +1561,7 @@ class ScanDisk:
                 logger.warning("Could not save the EMPTY camera image", exc_info=True)
         if saved:
             self._index_set(technical_images=saved)
-            self.say("Camera images of %s saved for the Disk Viewer" % ", ".join(sorted(saved)))
+            self.say("Camera images of %s saved for the Data Viewer" % ", ".join(sorted(saved)))
 
     def _collect_map_background(self, n, name):
         """Setup background_source 'map' (default): this sample's background at its map I0 cell."""
