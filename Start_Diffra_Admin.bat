@@ -1,6 +1,15 @@
 @echo off
+REM Diffra Admin. Same program as Keep Setup, with a password before it starts.
+REM Install root is the folder this file is in. Saved setup JSON is kept.
+
+powershell.exe -NoLogo -NoProfile -Command "$s = Read-Host 'Diffra Admin password' -AsSecureString; $p = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)); if ($p -ne 'admin') { exit 1 }"
+if errorlevel 1 (
+  echo Wrong password.
+  pause
+  exit /b 1
+)
+
 setlocal enabledelayedexpansion
-REM Diffra, keeping this PC's setup JSON. Install root is the folder this file is in.
 
 set "INSTALL_ROOT=%~dp0"
 if "%INSTALL_ROOT:~-1%"=="\" set "INSTALL_ROOT=%INSTALL_ROOT:~0,-1%"

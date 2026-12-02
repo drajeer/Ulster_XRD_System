@@ -1,4 +1,4 @@
-# Install Operator, Keep Setup, and Data Viewer from this download.
+# Install Operator, Admin, and Data Viewer from this download.
 # Machine settings are never replaced:
 #   deployment_config.bat
 #   app\src\difra\resources\config
@@ -87,7 +87,7 @@ if (Test-Path -LiteralPath $overrides) {
 
 foreach ($name in @(
     "Start_Diffra_Operator.bat",
-    "Start_Diffra_Keep_Setup.bat",
+    "Start_Diffra_Admin.bat",
     "Data_Viewer.bat",
     "data_viewer.py"
 )) {
@@ -113,7 +113,7 @@ $desktop = [Environment]::GetFolderPath("Desktop")
 $shell = New-Object -ComObject WScript.Shell
 $shortcuts = @(
     @{ Name = "Diffra Operator"; Target = "Start_Diffra_Operator.bat"; Description = "Diffra Operator" },
-    @{ Name = "Diffra (Keep Setup)"; Target = "Start_Diffra_Keep_Setup.bat"; Description = "Diffra (Keep Setup)" },
+    @{ Name = "Diffra Admin"; Target = "Start_Diffra_Admin.bat"; Description = "Diffra Admin" },
     @{ Name = "Data Viewer"; Target = "Data_Viewer.bat"; Description = "Data Viewer" }
 )
 foreach ($item in $shortcuts) {
@@ -133,6 +133,6 @@ if ($sourceRoot -ne $here) {
     Remove-Item -LiteralPath $sourceRoot -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "[OK] Updated Operator, Keep Setup, and Data Viewer."
+Write-Host "[OK] Updated Operator, Admin, and Data Viewer."
 Write-Host "[OK] Kept deployment_config.bat, resources\config, and local_overrides config."
 exit 0
